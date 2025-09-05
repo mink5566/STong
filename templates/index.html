@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strong Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .chat-container { width: 600px; height: 80vh; background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { padding: 15px; background-color: #007bff; color: white; text-align: center; border-bottom: 1px solid #ddd; }
+        .chat-box { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .message { padding: 10px 15px; border-radius: 15px; max-width: 70%; line-height: 1.5; }
+        .user-message { background-color: #e0e0e0; align-self: flex-end; }
+        .bot-message { background-color: #007bff; color: white; align-self: flex-start; }
+        .input-container { display: flex; padding: 15px; border-top: 1px solid #ddd; background-color: #f9f9f9; }
+        .input-container textarea { flex-grow: 1; border: 1px solid #ccc; padding: 10px; border-radius: 20px; resize: none; }
+        .input-container button { margin-left: 10px; border: none; background-color: #007bff; color: white; padding: 10px 20px; border-radius: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h3>Strong: Financial Expert for Thai Stocks</h3>
+        </div>
+        <div class="chat-box" id="chat-box">
+            <div class="message bot-message">Hello! I am Strong, your financial expert. How can I assist you with Thai stocks today?</div>
+        </div>
+        <div class="input-container">
+            <textarea id="user-input" placeholder="Type your message..." rows="1"></textarea>
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const prompt = userInput.value.trim();
+            if (prompt === "") return;
+
+            // Display user's message
+            appendMessage(prompt, 'user');
+            userInput.value = '';
+
+            try {
+                // Send prompt to the backend
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Display bot's response
+                appendMessage(data.response, 'bot');
+            } catch (error) {
+                console.error('Error:', error);
+                appendMessage("Sorry, an error occurred. Please try again later.", 'bot');
+            }
+        }
+    </script>
+</body>
+</html>
